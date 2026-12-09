@@ -1,6 +1,6 @@
 {
   "name": "@manishb/pii-mask",
-  "version": "0.3.1",
+  "version": "1.0.0",
   "description": "Detect and mask personal data (PII) in strings, free text and nested objects, covering identifiers relevant under India's Digital Personal Data Protection Act, 2023 (Aadhaar, PAN, phone, UPI, GSTIN, passport, voter ID and more).",
   "keywords": [
     "pii",

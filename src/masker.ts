@@ -481,8 +481,15 @@ export class PiiMasker {
 function resolveOverlaps(candidates: Candidate[]): PiiMatch[] {
   candidates.sort((a, b) => b.priority - a.priority || b.end - b.start - (a.end - a.start) || a.start - b.start);
   const chosen: Candidate[] = [];
-  for (const c of candidates) {
-    if (!chosen.some((k) => c.start < k.end && k.start < c.end)) chosen.push(c);
+  // Mark taken characters so each overlap check costs the match length, not the number of matches.
+  // Each detector's matches don't overlap each other, so the total work is linear in the text length.
+  let size = 0;
+  for (const c of candidates) if (c.end > size) size = c.end;
+  const taken = new Uint8Array(size);
+  outer: for (const c of candidates) {
+    for (let i = c.start; i < c.end; i++) if (taken[i]) continue outer;
+    taken.fill(1, c.start, c.end);
+    chosen.push(c);
   }
   return chosen
     .sort((a, b) => a.start - b.start)

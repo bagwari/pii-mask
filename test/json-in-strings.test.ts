@@ -73,4 +73,29 @@ describe('combined pre-pass', () => {
     ];
     for (const s of samples) expect(on.detect(s)).toEqual(off.detect(s));
   });
+
+  it('stays fast on hostile unbalanced brackets (no quadratic scan)', () => {
+    const hostile = ['['.repeat(100_000), '{"a":'.repeat(20_000), '[" '.repeat(30_000), '{\\"a\\":'.repeat(15_000)];
+    for (const h of hostile) {
+      const t = performance.now();
+      maskText(`${h} phone 9000000001`);
+      expect(performance.now() - t).toBeLessThan(1000);
+    }
+    // Plain-text detection still runs on the rest of the string.
+    expect(maskText(`${'['.repeat(100_000)} phone 9000000001`)).toContain('XXXXXX0001');
+  });
+
+  it('still masks JSON that follows deep nesting or a long unbalanced prefix', () => {
+    const deep = `${'['.repeat(100)}1${']'.repeat(100)} {"phone":"9000000001"}`;
+    expect(maskText(deep)).toContain('{"phone":"XXXXXX0001"}');
+    const prefix = `${'['.repeat(500)} body {"email":"john@example.com"}`;
+    expect(maskText(prefix)).not.toContain('john@example.com');
+  });
+
+  it('stays linear when a string holds very many matches', () => {
+    const many = 'Mr. '.repeat(100_000) + '9000000001 '.repeat(50_000);
+    const t = performance.now();
+    maskText(many);
+    expect(performance.now() - t).toBeLessThan(2000);
+  });
 });
