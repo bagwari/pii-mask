@@ -1,0 +1,57 @@
+{
+  "name": "dpdp-pii-mask",
+  "version": "0.1.0",
+  "description": "Detect and mask personal data (PII) in strings, free text and nested objects, covering identifiers relevant under India's Digital Personal Data Protection Act, 2023 (Aadhaar, PAN, phone, UPI, GSTIN, passport, voter ID and more).",
+  "keywords": [
+    "pii",
+    "dpdp",
+    "dpdpa",
+    "india",
+    "aadhaar",
+    "pan",
+    "masking",
+    "redaction",
+    "privacy",
+    "data-protection",
+    "gstin",
+    "upi"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "@vitest/coverage-v8": "^5.1.2",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
