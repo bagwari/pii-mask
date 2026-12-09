@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detectPii, type PiiType } from '../src/index.js';
+import { detectPii, maskText, type PiiType } from '../src/index.js';
 import { aadhaar, gstin, vid } from './helpers.js';
 
 const types = (text: string): PiiType[] => detectPii(text).map((m) => m.type);
@@ -112,5 +112,10 @@ describe('detectPii: overlaps and ordering', () => {
     const [plain] = detectPii('K1234567');
     const [ctx] = detectPii('passport K1234567');
     expect(ctx!.confidence).toBeGreaterThan(plain!.confidence);
+  });
+
+  it('masks the name, not the honorific, after a name label', () => {
+    expect(maskText('Name: Mr. John Doe')).toBe('Name: Mr. JXXX DXX');
+    expect(maskText('nominee - Smt Jane Roe')).toBe('nominee - Smt JXXX RXX');
   });
 });

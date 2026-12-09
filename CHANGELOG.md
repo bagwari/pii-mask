@@ -1,8 +1,14 @@
 # Changelog
 
+## 1.0.1
+
+- Fix: after a name label, a leading honorific is no longer masked as the name (`Name: Mr. John Doe` now gives `Name: Mr. JXXX DXX`, not `Name: MX. JXXX DXX`).
+- README: CI and coverage badges now point at github.com/bagwari/pii-mask, so they show on the npm page.
+
 ## 1.0.0
 
 - First stable release. The public API (PiiMasker, maskText, maskObject, scanPii, unmask, plugins, stream, CLI) now follows semver.
+
 - Security: hostile input could make `maskText` (and the express, fastify, pino and winston plugins) take seconds. Unbalanced brackets such as `[[[[…` or `{"a":{"a":…` made the JSON-in-strings scan quadratic, and strings with tens of thousands of matches made overlap resolution quadratic. Both are now linear: the JSON scan has a nesting cap (64) and a work budget, after which the rest of the string gets plain-text detection only.
 
 ## 0.3.0

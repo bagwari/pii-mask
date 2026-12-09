@@ -28,6 +28,7 @@ const anyOf = (...phrases: string[]): string => `(?:${phrases.map(ci).join('|')}
 const MONTHS = '(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.?';
 /** One word of a person's name: `Rahul`, `D'Souza`, `Singh-Rathore`, or an initial like `R.` */
 const NAME_WORD = "[A-Z](?:\\.|[a-z]*(?:['’-][A-Za-z][a-z]*)*)";
+const HONORIFIC = '(?:Mr|Mrs|Ms|Miss|Mx|Dr|Shri|Shrimati|Smt|Sri|Kumari|Km)';
 const PERSON_NAME = `(${NAME_WORD}(?:[ ]+${NAME_WORD}){0,4})`;
 
 const stateOk = (code: string): boolean => INDIAN_STATE_CODES.has(code.slice(0, 2).toUpperCase());
@@ -245,7 +246,7 @@ export const BUILT_IN_DETECTORS: readonly PiiDetector[] = [
   {
     name: 'name-honorific',
     type: 'NAME',
-    pattern: new RegExp(`(?<![A-Za-z])(?:Mr|Mrs|Ms|Miss|Mx|Dr|Shri|Shrimati|Smt|Sri|Kumari|Km)\\.?[ ]+${PERSON_NAME}`),
+    pattern: new RegExp(`(?<![A-Za-z])${HONORIFIC}\\.?[ ]+${PERSON_NAME}`),
     valueGroup: 1,
     confidence: 0.7,
     priority: 40,
@@ -254,7 +255,7 @@ export const BUILT_IN_DETECTORS: readonly PiiDetector[] = [
     name: 'name-label',
     type: 'NAME',
     pattern: new RegExp(
-      `(?<![A-Za-z])(?:${anyOf('name', 'applicant', 'nominee', 'account holder', 'patient', 'guardian')}[ \\t]*[:=-][ \\t]*|${anyOf('my name is', 's/o', 'd/o', 'w/o', 'c/o', 'son of', 'daughter of', 'wife of')}[ \\t]*:?[ \\t]*)${PERSON_NAME}`,
+      `(?<![A-Za-z])(?:${anyOf('name', 'applicant', 'nominee', 'account holder', 'patient', 'guardian')}[ \\t]*[:=-][ \\t]*|${anyOf('my name is', 's/o', 'd/o', 'w/o', 'c/o', 'son of', 'daughter of', 'wife of')}[ \\t]*:?[ \\t]*)(?:${HONORIFIC}\\.?[ ]+)?${PERSON_NAME}`,
     ),
     valueGroup: 1,
     confidence: 0.75,

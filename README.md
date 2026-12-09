@@ -2,8 +2,8 @@
 
 [![npm](https://img.shields.io/npm/v/@manishb/pii-mask)](https://www.npmjs.com/package/@manishb/pii-mask)
 [![node](https://img.shields.io/node/v/@manishb/pii-mask)](https://nodejs.org)
-[![CI](https://github.com/GITHUB_OWNER/GITHUB_REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/GITHUB_OWNER/GITHUB_REPO/actions/workflows/ci.yml)
-[![coverage](https://raw.githubusercontent.com/GITHUB_OWNER/GITHUB_REPO/main/.github/badges/coverage.svg)](https://github.com/GITHUB_OWNER/GITHUB_REPO/actions/workflows/ci.yml)
+[![CI](https://github.com/bagwari/pii-mask/actions/workflows/ci.yml/badge.svg)](https://github.com/bagwari/pii-mask/actions/workflows/ci.yml)
+[![coverage](https://raw.githubusercontent.com/bagwari/pii-mask/main/.github/badges/coverage.svg)](https://github.com/bagwari/pii-mask/actions/workflows/ci.yml)
 ![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
 [![license](https://img.shields.io/npm/l/@manishb/pii-mask)](./LICENSE)
 
