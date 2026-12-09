@@ -112,5 +112,13 @@
   },
   "allowScripts": {
     "fsevents@2.3.3": true
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bagwari/pii-mask.git"
+  },
+  "homepage": "https://github.com/bagwari/pii-mask#readme",
+  "bugs": {
+    "url": "https://github.com/bagwari/pii-mask/issues"
   }
 }

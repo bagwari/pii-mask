@@ -47,15 +47,15 @@ Requires Node.js 24 or later. The package is ESM, and `require()` also works on 
 ```ts
 import { maskText, maskObject } from '@manishb/pii-mask';
 
-maskText('Aadhaar 2345 6789 0124, PAN ABCPE1234F, call +91 98765 43210');
-// → 'Aadhaar XXXX XXXX 0124, PAN XXXXXX234F, call +91 XXXXX X3210'
+maskText('Aadhaar 2345 6789 0124, PAN ABCPE1234F, call +91 90000 00001');
+// → 'Aadhaar XXXX XXXX 0124, PAN XXXXXX234F, call +91 XXXXX X0001'
 
 maskObject({
-  customer: { firstName: 'Rahul', mobile: 9876543210, email: 'rahul@example.com' },
-  notes: 'Paid via rahul@okaxis',
+  customer: { firstName: 'John', mobile: 9000000001, email: 'john@example.com' },
+  notes: 'Paid via john@okaxis',
 });
-// → { customer: { firstName: 'RXXXX', mobile: 'XXXXXX3210', email: 'rXXXX@example.com' },
-//     notes: 'Paid via rXXXX@okaxis' }
+// → { customer: { firstName: 'JXXX', mobile: 'XXXXXX0001', email: 'jXXX@example.com' },
+//     notes: 'Paid via jXXX@okaxis' }
 ```
 
 ## Core usage
@@ -65,11 +65,11 @@ maskObject({
 ```ts
 import { maskText } from '@manishb/pii-mask';
 
-maskText('Mail rahul.sharma@example.com or pay rahul@okaxis');
-// → 'Mail rXXXX.XXXXXX@example.com or pay rXXXX@okaxis'
+maskText('Mail john.doe@example.com or pay john@okaxis');
+// → 'Mail jXXX.XXX@example.com or pay jXXX@okaxis'
 
-maskText('Name: Rahul Sharma\nDOB: 12/05/1990\nAddress: 221B, MG Road, Pune');
-// → 'Name: RXXXX SXXXXX\nDOB: XX/XX/XXXX\nAddress: XXXX, XX XXXX, XXXX'
+maskText('Name: John Doe\nDOB: 01/01/1990\nAddress: 221B, Test Road, Pune');
+// → 'Name: JXXX DXX\nDOB: XX/XX/XXXX\nAddress: XXXX, XXXX XXXX, XXXX'
 ```
 
 Text with no personal data comes back unchanged.
@@ -87,15 +87,15 @@ import { maskObject } from '@manishb/pii-mask';
 maskObject({
   id: 1042,
   customer: {
-    firstName: 'Rahul',
-    mobile: 9876543210, // numbers are handled too
+    firstName: 'John',
+    mobile: 9000000001, // numbers are handled too
     address: { line1: '12 MG Road', city: 'Pune', pincode: '411001' },
   },
   notes: 'Customer shared PAN ABCPE1234F on call',
   items: [{ sku: 'KET-01', qty: 2 }],
 });
 // → { id: 1042,
-//     customer: { firstName: 'RXXXX', mobile: 'XXXXXX3210',
+//     customer: { firstName: 'JXXX', mobile: 'XXXXXX0001',
 //                 address: { line1: 'XX XX XXXX', city: 'XXXX', pincode: 'XXXXXX' } },
 //     notes: 'Customer shared PAN XXXXXX234F on call',
 //     items: [{ sku: 'KET-01', qty: 2 }] }
@@ -108,15 +108,15 @@ maskObject({
 ```ts
 import { detectPii, scanPii, containsPii } from '@manishb/pii-mask';
 
-detectPii('Email a@b.co, call 9876543210');
+detectPii('Email a@b.co, call 9000000001');
 // [ { type: 'EMAIL', value: 'a@b.co', start: 6, end: 12, confidence: 0.95, detector: 'email' },
-//   { type: 'PHONE', value: '9876543210', start: 19, end: 29, confidence: 1, detector: 'phone-mobile' } ]
+//   { type: 'PHONE', value: '9000000001', start: 19, end: 29, confidence: 1, detector: 'phone-mobile' } ]
 
 scanPii({ user: { email: 'a@b.co', bio: 'PAN ABCPE1234F' } });
 // [ { type: 'EMAIL', path: ['user', 'email'], source: 'key', ... },
 //   { type: 'PAN', path: ['user', 'bio'], source: 'content', start: 4, end: 14, ... } ]
 
-containsPii({ note: 'call me on 9876543210' }); // → true
+containsPii({ note: 'call me on 9000000001' }); // → true
 ```
 
 The `value` in results is the raw personal data, so don't log it.
@@ -142,10 +142,10 @@ masker.maskText('PAN ABCPE1234F, mail a@b.co, ip 10.0.0.1');
 
 ### Choose how values are masked
 
-| Strategy | `9876543210` | `rahul@example.com` | Reversible |
+| Strategy | `9000000001` | `john@example.com` | Reversible |
 | --- | --- | --- | --- |
-| `'partial'` (default) | `XXXXXX3210` | `rXXXX@example.com` | no |
-| `'full'` | `XXXXXXXXXX` | `XXXXX@XXXXXXX.XXX` | no |
+| `'partial'` (default) | `XXXXXX0001` | `jXXX@example.com` | no |
+| `'full'` | `XXXXXXXXXX` | `XXXX@XXXXXXX.XXX` | no |
 | `'redact'` | `[PHONE]` | `[EMAIL]` | no |
 | `'hash'` | `[PHONE:1f3a9c…]` | `[EMAIL:9b2c4e…]` | no (stable pseudonym) |
 | `'encrypt'` | `[PHONE:e1:k1:Xq3…]` | `[EMAIL:e1:k1:9Lp…]` | yes, with the key |
@@ -162,7 +162,7 @@ createPiiMasker({ maskChar: '*', visibleChars: { AADHAAR: 4, PHONE: 2 }, redactT
 ```
 
 - **`partial`** keeps separators in place and never reveals more than half of a value. Aadhaar, phone, PAN, bank account and card keep the last 4 digits (the UIDAI masked-Aadhaar style). Email and UPI keep the first letter and the domain, names keep initials, and IFSC keeps the bank code. Addresses, dates and PIN codes are fully masked. Passwords and OTPs are always replaced with `[CREDENTIAL]`.
-- **`hash`** gives a stable HMAC pseudonym, so you can join or count records without keeping the identifier. It **needs `hashSecret`**, because a plain hash of a 12-digit Aadhaar or a 10-digit phone number can be reversed by trying every number. Values are normalised first, so `98765 43210` and `+91-9876543210` give the same token.
+- **`hash`** gives a stable HMAC pseudonym, so you can join or count records without keeping the identifier. It **needs `hashSecret`**, because a plain hash of a 12-digit Aadhaar or a 10-digit phone number can be reversed by trying every number. Values are normalised first, so `90000 00001` and `+91-9000000001` give the same token.
 - **`encrypt`** and **`tokenize`** can be undone; see [Reversible masking](#reversible-masking-and-unmask).
 
 ### Pick which types to detect
@@ -239,12 +239,12 @@ Also: `isValidAadhaarVid`, `isValidIpv4`, `verhoeffValid`.
 Logs often carry JSON as a string: a request body in a log line, or a whole JSON event string-escaped inside a CloudWatch or API Gateway record. Field names like `"name"` are lost on plain text scanning, so the masker finds JSON objects and arrays inside strings, parses them, masks them like objects (field names included), and writes them back in the same style. This is on by default.
 
 ```ts
-maskText('INFO body: {"name":"Rahul Sharma","phone":"9876543210","city":"Pune"}');
-// → 'INFO body: {"name":"RXXXX SXXXXX","phone":"XXXXXX3210","city":"Pune"}'
+maskText('INFO body: {"name":"John Doe","phone":"9000000001","city":"Pune"}');
+// → 'INFO body: {"name":"JXXX DXX","phone":"XXXXXX0001","city":"Pune"}'
 
 // CloudWatch-style escaped JSON stays escaped:
-maskText(String.raw`{"message":"{\"user\":{\"firstName\":\"Priya\",\"pan\":\"ABCPE1234F\"}}"}`);
-// → {"message":"{\"user\":{\"firstName\":\"PXXXX\",\"pan\":\"XXXXXX234F\"}}"}
+maskText(String.raw`{"message":"{\"user\":{\"firstName\":\"Jane\",\"pan\":\"ABCPE1234F\"}}"}`);
+// → {"message":"{\"user\":{\"firstName\":\"JXXX\",\"pan\":\"XXXXXX234F\"}}"}
 
 maskObject({ body: '{"aadhaar":"234567890124"}' });
 // → { body: '{"aadhaar":"XXXXXXXX0124"}' }
@@ -263,30 +263,34 @@ By default, names are found only after a title (`Mr.`, `Smt.`, `Dr.` …) or a l
 import { createPiiMasker } from '@manishb/pii-mask';
 import { indianDictionaryDetectors } from '@manishb/pii-mask/dictionaries';
 
-const masker = createPiiMasker({ detectors: indianDictionaryDetectors() });
+// The built-in lists hold common Indian names. The examples below add dummy names (John, Jane, Doe, Roe)
+// so the output is easy to follow; with real data you'd usually call indianDictionaryDetectors() with no options.
+const masker = createPiiMasker({
+  detectors: indianDictionaryDetectors({ firstNames: ['John', 'Jane'], surnames: ['Doe', 'Roe'] }),
+});
 
-masker.maskText('Spoke to Rahul Sharma today');           // → 'Spoke to RXXXX SXXXXX today'
-masker.maskText('spoke to rahul sharma today');           // → 'spoke to rXXXX sXXXXX today'
-masker.maskText('Ketan Deshpande approved it');           // → 'KXXXX DXXXXXXXX approved it'
-masker.maskText('Deliver to Flat 4B, Sunshine Apartments, Linking Road, Bandra, Mumbai 400050');
-// → 'Deliver to XXXX XX, XXXXXXXX XXXXXXXXXX, XXXXXXX XXXX, XXXXXX, XXXXXX XXXXXX'
-masker.maskText('Meet at Sai Hospital near Ram Mandir');  // unchanged
+masker.maskText('Spoke to John Doe today');        // → 'Spoke to JXXX DXX today'
+masker.maskText('spoke to john doe today');        // → 'spoke to jXXX dXX today'
+masker.maskText('Testuser Roe approved it');       // → 'TXXXXXXX RXX approved it'
+masker.maskText('Deliver to Flat 1A, Sample Apartments, Test Road, Mumbai 400001');
+// → 'Deliver to XXXX XX, XXXXXX XXXXXXXXXX, XXXX XXXX, XXXXXX XXXXXX'
+masker.maskText('Meet at Jane Hospital');          // unchanged: "Hospital" is not a surname
 ```
 
 How it decides:
 
 | Pattern | Example | Confidence |
 | --- | --- | --- |
-| known first name + known surname, any case | `rahul sharma`, `Rahul K Sharma` | 0.9 |
-| capitalised word + known surname | `Ketan Deshpande` | 0.7 |
-| known first name + 1–2 capitalised words | `Priya Venkataraman` | 0.65 |
-| street word (Road, Marg, Nagar, Sector …) followed by a city or PIN code | `12 MG Road, Pune` | 0.75 |
+| known first name + known surname, any case | `john doe`, `John K Doe` | 0.9 |
+| capitalised word + known surname | `Testuser Doe` | 0.7 |
+| known first name + 1–2 capitalised words | `Jane Samplename` | 0.65 |
+| street word (Road, Marg, Nagar, Sector …) followed by a city or PIN code | `12 Test Road, Pune` | 0.75 |
 
 Words that often follow a first name but aren't surnames (Hospital, Mandir, Bank, cities, weekdays and so on) stop a match. To tune it:
 
 ```ts
 indianDictionaryDetectors({
-  firstNames: ['Zubin'], surnames: ['Wadia'], cities: ['Lonavala'], stopwords: ['Clinic'], // added to the built-in lists
+  firstNames: ['John'], surnames: ['Doe'], cities: ['Testville'], stopwords: ['Clinic'], // added to the built-in lists
   replace: false,   // true: use only your lists
   names: true,      // false: no name detectors
   addresses: true,  // false: no address detector
@@ -317,9 +321,9 @@ import { createPiiMasker, generateEncryptionKey } from '@manishb/pii-mask';
 // generateEncryptionKey() → a base64 key. Keep it in a secret manager. A Buffer or 64 hex characters also work.
 const masker = createPiiMasker({ strategy: 'encrypt', encryption: { key: process.env.PII_KEY! } });
 
-const masked = masker.maskText('PAN ABCPE1234F, call 9876543210');
+const masked = masker.maskText('PAN ABCPE1234F, call 9000000001');
 // → 'PAN [PAN:e1:k1:pQ…], call [PHONE:e1:k1:Zx…]'
-masker.unmaskText(masked);              // → 'PAN ABCPE1234F, call 9876543210'
+masker.unmaskText(masked);              // → 'PAN ABCPE1234F, call 9000000001'
 masker.unmask(masker.mask(order));      // → a copy equal to order
 ```
 
@@ -342,9 +346,9 @@ import { createPiiMasker, InMemoryTokenVault } from '@manishb/pii-mask';
 const vault = new InMemoryTokenVault();
 const masker = createPiiMasker({ strategy: 'tokenize', tokenVault: vault });
 
-const masked = masker.maskText('mail rahul@example.com'); // → 'mail [EMAIL:t1:Qm9…]'
-masker.unmaskText(masked);                                // → 'mail rahul@example.com'
-vault.forget('EMAIL', 'rahul@example.com');               // erasure: those tokens can no longer be unmasked
+const masked = masker.maskText('mail john@example.com'); // → 'mail [EMAIL:t1:Qm9…]'
+masker.unmaskText(masked);                                // → 'mail john@example.com'
+vault.forget('EMAIL', 'john@example.com');               // erasure: those tokens can no longer be unmasked
 ```
 
 `InMemoryTokenVault` lives in process memory, which makes it suitable for tests, scripts and single jobs. You can save it with `JSON.stringify(vault)` and load it with `InMemoryTokenVault.fromJSON(...)`, but that data is raw PII, so store it encrypted. For production, implement the two-method interface over your own store:
@@ -383,8 +387,8 @@ import { withPiiMasking } from '@manishb/pii-mask/pino';
 
 const logger = pino(withPiiMasking({ level: 'info' }));            // or withPiiMasking(opts, { strategy: 'redact' })
 
-logger.info({ user: { phone: '9876543210' } }, 'login for rahul@example.com');
-// {"level":30,...,"user":{"phone":"XXXXXX3210"},"msg":"login for rXXXX@example.com"}
+logger.info({ user: { phone: '9000000001' } }, 'login for john@example.com');
+// {"level":30,...,"user":{"phone":"XXXXXX0001"},"msg":"login for jXXX@example.com"}
 ```
 
 The plugin masks each finished JSON line just before it is written, through pino's `hooks.streamWrite`. That covers messages, merged objects, `%s` arguments, errors and child-logger bindings. It needs pino 8.14 or later. `piiMaskPino(masker)` returns only the hook, if you'd rather merge it yourself.
@@ -412,7 +416,7 @@ app.use(express.json(), piiMaskExpress({ log: (entry) => logger.info(entry) }));
 app.post('/kyc', (req, res) => {
   audit.write(req.pii.body); // masked copy; req.body is untouched
 });
-// log entry: { method: 'POST', url: '/kyc?mobile=XXXXXX3210', status: 200, durationMs: 4.2, body: {...masked} }
+// log entry: { method: 'POST', url: '/kyc?mobile=XXXXXX0001', status: 200, durationMs: 4.2, body: {...masked} }
 ```
 
 ### Fastify
@@ -506,9 +510,9 @@ Failing to take reasonable security safeguards (s.8(5)) can attract a penalty of
 | `AADHAAR_VID` | `9123 4567 8901 2346` | 16 digits, Verhoeff, needs "VID" nearby |
 | `PAN` | `ABCPE1234F` | format + holder-type letter |
 | `GSTIN` | `27AAPFU0939F1ZV` | format + state code + check character |
-| `PHONE` | `+91 98765 43210`, `09876543210` | Indian mobiles; landlines when "tel/phone" is nearby |
-| `EMAIL` | `rahul@example.com` | |
-| `UPI_ID` | `rahul@okaxis`, `9876543210@ybl` | handle@psp |
+| `PHONE` | `+91 90000 00001`, `09000000001` | Indian mobiles; landlines when "tel/phone" is nearby |
+| `EMAIL` | `john@example.com` | |
+| `UPI_ID` | `john@okaxis`, `9000000001@ybl` | handle@psp |
 | `PASSPORT` | `K1234567` | Indian passport format |
 | `VOTER_ID` | `ABC1234567` | EPIC format |
 | `DRIVING_LICENCE` | `MH14 20110062821` | state + RTO + year + serial |
@@ -517,11 +521,11 @@ Failing to take reasonable security safeguards (s.8(5)) can attract a penalty of
 | `IFSC` | `SBIN0001234` | |
 | `CARD_NUMBER` | `4111 1111 1111 1111` | 13–19 digits, Luhn |
 | `ABHA_NUMBER` | `12-3456-7890-1234` | Ayushman Bharat Health Account number |
-| `ABHA_ADDRESS` | `rahul.s@abdm` | |
+| `ABHA_ADDRESS` | `john.doe@abdm` | |
 | `IP_ADDRESS` | `203.0.113.42` | IPv4 |
 | `DATE_OF_BIRTH` | `12/05/1990`, `3rd March 1988` | with "DOB/born/date of birth" nearby |
 | `PIN_CODE` | `411001` | with "PIN/pincode/postal" nearby |
-| `NAME` | `Mr. Anil Kumar`, `Name: Rahul Sharma`, `S/O Ramesh Kumar` | after titles and labels; [dictionaries](#names-and-addresses-without-labels-dictionaries) for the rest |
+| `NAME` | `Mr. John Doe`, `Name: Jane Roe`, `S/O Richard Roe` | after titles and labels; [dictionaries](#names-and-addresses-without-labels-dictionaries) for the rest |
 | `ADDRESS` | `Address: 12, MG Road, Pune` | after an address label; [dictionaries](#names-and-addresses-without-labels-dictionaries) for the rest |
 | `CREDENTIAL` | `password: hunter2`, `OTP: 482913` | always fully redacted |
 

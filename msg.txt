@@ -1,0 +1,10 @@
+feat: release 0.3.0 with unmask, log integrations and DPDP docs
+
+- Add reversible masking: encrypt (AES-256-GCM) and tokenize (vault) strategies with unmask()
+- Detect and mask JSON embedded in strings, including escaped CloudWatch logs
+- Add opt-in Indian name and address dictionaries
+- Add pino, winston, Express and Fastify integrations as subpath exports
+- Add combined-pattern pre-pass (~2.9x faster), streaming mode, pii-mask CLI and benchmark
+- Add CI on Node 24/26, coverage badge, provenance publishing and SECURITY.md
+- Restructure README with full usage guide and DPDP mapping table
+- Add deep nested-object tests; build before tests so a fresh clone passes
