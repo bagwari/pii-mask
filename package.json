@@ -1,6 +1,6 @@
 {
   "name": "@manishb/pii-mask",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "Detect and mask personal data (PII) in strings, free text and nested objects, covering identifiers relevant under India's Digital Personal Data Protection Act, 2023 (Aadhaar, PAN, phone, UPI, GSTIN, passport, voter ID and more).",
   "keywords": [
     "pii",
@@ -17,7 +17,6 @@
     "upi"
   ],
   "license": "MIT",
-  "author": "Manish Bagwari",
   "type": "module",
   "engines": {
     "node": ">=24"
@@ -30,30 +29,86 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./dictionaries": {
+      "types": "./dist/dictionaries/index.d.ts",
+      "default": "./dist/dictionaries/index.js"
+    },
+    "./stream": {
+      "types": "./dist/stream.d.ts",
+      "default": "./dist/stream.js"
+    },
+    "./pino": {
+      "types": "./dist/integrations/pino.d.ts",
+      "default": "./dist/integrations/pino.js"
+    },
+    "./winston": {
+      "types": "./dist/integrations/winston.d.ts",
+      "default": "./dist/integrations/winston.js"
+    },
+    "./express": {
+      "types": "./dist/integrations/express.d.ts",
+      "default": "./dist/integrations/express.js"
+    },
+    "./fastify": {
+      "types": "./dist/integrations/fastify.d.ts",
+      "default": "./dist/integrations/fastify.js"
+    },
     "./package.json": "./package.json"
+  },
+  "bin": {
+    "pii-mask": "./dist/cli.js"
   },
   "files": [
     "dist",
     "README.md",
     "LICENSE",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "SECURITY.md"
   ],
   "scripts": {
-    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && chmod +x dist/cli.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
+    "coverage:badge": "node scripts/coverage-badge.mjs",
+    "bench": "npm run build && node bench/bench.mjs",
     "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "publishConfig": {
     "access": "public"
   },
   "devDependencies": {
+    "@types/express": "^5.0.6",
     "@types/node": "^24.19.4",
     "@vitest/coverage-v8": "^5.1.2",
+    "express": "^5.3.0",
+    "fastify": "^5.12.8",
+    "pino": "^10.4.0",
     "typescript": "^5.9.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "winston": "^3.19.0"
+  },
+  "author": "Manish Bagwari",
+  "peerDependencies": {
+    "express": ">=4",
+    "fastify": ">=4",
+    "pino": ">=8.14",
+    "winston": ">=3"
+  },
+  "peerDependenciesMeta": {
+    "express": {
+      "optional": true
+    },
+    "fastify": {
+      "optional": true
+    },
+    "pino": {
+      "optional": true
+    },
+    "winston": {
+      "optional": true
+    }
   },
   "allowScripts": {
     "fsevents@2.3.3": true

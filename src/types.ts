@@ -99,9 +99,58 @@ export interface MaskContext {
  * - `full`: mask every letter and digit, keeping length and separators.
  * - `redact`: replace with a label such as `[AADHAAR]`.
  * - `hash`: replace with a keyed HMAC-SHA256 pseudonym such as `[AADHAAR:9f86d081884c7d65]`. Needs `hashSecret`.
+ * - `encrypt`: reversible. AES-256-GCM token such as `[PAN:e1:k1:…]`. Needs `encryption.key`. Undo with `unmask`.
+ * - `tokenize`: reversible. Short token such as `[PAN:t1:…]` whose value is kept in `tokenVault`. Undo with `unmask`.
  * - a function: return the replacement yourself.
  */
-export type MaskStrategy = 'partial' | 'full' | 'redact' | 'hash' | ((ctx: MaskContext) => string);
+export type MaskStrategy =
+  | 'partial'
+  | 'full'
+  | 'redact'
+  | 'hash'
+  | 'encrypt'
+  | 'tokenize'
+  | ((ctx: MaskContext) => string);
+
+/** The JavaScript type a value had before it was masked, so `unmask` can restore it. */
+export type ValueKind = 'string' | 'number' | 'bigint' | 'date';
+
+/** What a token vault stores for each token. */
+export interface TokenRecord {
+  type: PiiType;
+  value: string;
+  kind?: ValueKind;
+}
+
+/**
+ * Storage for the `tokenize` strategy. Both methods are synchronous because masking is synchronous.
+ * `tokenize` returns a token id made of letters, digits, `_` and `-` (at most 128 characters).
+ */
+export interface TokenVault {
+  tokenize(record: TokenRecord): string;
+  detokenize(id: string): TokenRecord | undefined;
+}
+
+export interface EncryptionOptions {
+  /** 32-byte key: a Buffer, 64 hex characters or base64. See `generateEncryptionKey()`. */
+  key: string | Buffer;
+  /** Written into each token so keys can be rotated. Default `'k1'`. */
+  keyId?: string;
+  /** Older keys by id, still accepted by `unmask` after a rotation. */
+  previousKeys?: Record<string, string | Buffer>;
+  /**
+   * Same value → same token, so encrypted values can still be joined or counted.
+   * Reveals which records share a value. Default false (a fresh random IV each time).
+   */
+  deterministic?: boolean;
+}
+
+export interface UnmaskOptions {
+  /** Throw if a token cannot be reversed (unknown key or token id, or altered token). Default false: leave it as is. */
+  strict?: boolean;
+  /** Only restore these types. Default: all. */
+  types?: readonly PiiType[];
+}
 
 export type KeyRule = PiiType | false;
 
@@ -124,6 +173,10 @@ export interface PiiMaskerOptions {
   hashSecret?: string | Buffer;
   /** Hex characters kept from the HMAC. Default 16. */
   hashLength?: number;
+  /** Key settings for the reversible `encrypt` strategy (and for `unmask`). */
+  encryption?: EncryptionOptions;
+  /** Storage for the reversible `tokenize` strategy (and for `unmask`). */
+  tokenVault?: TokenVault;
   /** Extra detectors, run together with the built-in ones. */
   detectors?: readonly PiiDetector[];
   /** Matches below this confidence are ignored. Default 0.5. */
@@ -145,6 +198,13 @@ export interface PiiMaskerOptions {
   skipKeys?: readonly string[];
   /** Object mode: also scan numbers (e.g. phone numbers stored as numbers). Default true. */
   scanNumbers?: boolean;
-  /** Object mode: nesting depth beyond which values are left untouched. Default 64. */
+  /** Object mode: nesting depth beyond which values are replaced with `[MAX_DEPTH]`. Default 64. */
   maxDepth?: number;
+  /**
+   * Find JSON objects and arrays inside strings (plain or string-escaped, as in CloudWatch and API Gateway logs),
+   * mask them like objects, so field names such as `"name"` count, and write them back. Default true.
+   */
+  jsonInStrings?: boolean;
+  /** Skip all detectors when one combined pre-pass finds no possible match. Default true. */
+  prefilter?: boolean;
 }

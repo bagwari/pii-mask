@@ -1,5 +1,6 @@
 import { createHmac } from 'node:crypto';
-import type { MaskStrategy, PiiType } from './types.js';
+import type { ValueCipher } from './reversible.js';
+import type { MaskStrategy, PiiType, TokenVault, ValueKind } from './types.js';
 
 /** Trailing characters left visible by the `partial` strategy, per type. Types not listed are fully masked. */
 export const DEFAULT_VISIBLE_CHARS: Readonly<Record<string, number>> = {
@@ -90,9 +91,23 @@ export interface ApplyMaskOptions {
   redactTemplate: string;
   hashSecret: string | Buffer | undefined;
   hashLength: number;
+  cipher: ValueCipher | undefined;
+  vault: TokenVault | undefined;
 }
 
-export function applyMask(type: PiiType, value: string, strategy: MaskStrategy, opts: ApplyMaskOptions): string {
+function checkTokenType(type: PiiType): void {
+  if (!/^[A-Za-z0-9_]{1,64}$/.test(type)) {
+    throw new Error(`@manishb/pii-mask: type "${type}" can't be used with a reversible strategy: use letters, digits and _ only.`);
+  }
+}
+
+export function applyMask(
+  type: PiiType,
+  value: string,
+  strategy: MaskStrategy,
+  opts: ApplyMaskOptions,
+  kind: ValueKind = 'string',
+): string {
   if (typeof strategy === 'function') return strategy({ type, value, maskChar: opts.maskChar });
   const redacted = opts.redactTemplate.replaceAll('{type}', type);
   if (ALWAYS_REDACT.has(type)) return redacted;
@@ -108,6 +123,17 @@ export function applyMask(type: PiiType, value: string, strategy: MaskStrategy, 
     }
     case 'partial':
       return partial(type, value, opts.maskChar, opts.visibleChars);
+    case 'encrypt':
+      checkTokenType(type);
+      if (!opts.cipher) throw new Error('@manishb/pii-mask: the "encrypt" strategy needs the encryption option.');
+      return opts.cipher.encrypt(type, value, kind);
+    case 'tokenize': {
+      checkTokenType(type);
+      if (!opts.vault) throw new Error('@manishb/pii-mask: the "tokenize" strategy needs the tokenVault option.');
+      const id = opts.vault.tokenize(kind === 'string' ? { type, value } : { type, value, kind });
+      if (!/^[A-Za-z0-9_-]{1,128}$/.test(id)) throw new Error('@manishb/pii-mask: tokenVault.tokenize must return letters, digits, _ or - only.');
+      return `[${type}:t1:${id}]`;
+    }
     default:
       throw new Error(`@manishb/pii-mask: unknown strategy "${String(strategy)}".`);
   }

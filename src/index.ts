@@ -1,8 +1,9 @@
 import { PiiMasker } from './masker.js';
-import type { PiiFinding, PiiMaskerOptions, PiiMatch } from './types.js';
+import type { PiiFinding, PiiMaskerOptions, PiiMatch, UnmaskOptions } from './types.js';
 
 export { PiiMasker } from './masker.js';
 export { BUILT_IN_DETECTORS } from './detectors.js';
+export { InMemoryTokenVault, generateEncryptionKey } from './reversible.js';
 export { DEFAULT_KEY_RULES, normalizeKey } from './keys.js';
 export { DEFAULT_VISIBLE_CHARS, maskChars } from './mask.js';
 export {
@@ -43,3 +44,10 @@ export const scanPii = (value: unknown, options?: PiiMaskerOptions): PiiFinding[
 
 /** True if the value contains personal data. */
 export const containsPii = (value: unknown, options?: PiiMaskerOptions): boolean => masker(options).containsPii(value);
+
+/**
+ * Restores values masked with the reversible `encrypt` or `tokenize` strategies.
+ * Pass the same `encryption` and/or `tokenVault` options that were used to mask.
+ */
+export const unmaskPii = <T>(value: T, options: PiiMaskerOptions, unmaskOptions?: UnmaskOptions): T =>
+  new PiiMasker(options).unmask(value, unmaskOptions);

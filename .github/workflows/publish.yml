@@ -1,12 +1,15 @@
-# Publishes to npm when a GitHub release is published.
-# Needs an NPM_TOKEN repository secret (or npm trusted publishing configured for this repo).
+# Publishes to npm with provenance when a GitHub release is published.
+# Set up either:
+#   - npm trusted publishing for this repository and workflow (recommended; no token needed), or
+#   - an NPM_TOKEN repository secret (an npm automation or granular token).
+# package.json must have a "repository" field matching this GitHub repo (run scripts/set-repo.mjs).
 name: Publish
 on:
   release:
     types: [published]
 permissions:
   contents: read
-  id-token: write # npm provenance
+  id-token: write # needed for provenance and trusted publishing
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -17,7 +20,10 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
           cache: npm
+      - run: npm install -g npm@latest # trusted publishing needs npm 11.5.1 or later
       - run: npm ci
-      - run: npm publish --provenance
+      - name: Check the release tag matches package.json
+        run: test "v$(node -p "require('./package.json').version")" = "${{ github.event.release.tag_name }}"
+      - run: npm publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
