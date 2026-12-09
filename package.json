@@ -1,5 +1,5 @@
 {
-  "name": "dpdp-pii-mask",
+  "name": "@manishb/pii-mask",
   "version": "0.1.0",
   "description": "Detect and mask personal data (PII) in strings, free text and nested objects, covering identifiers relevant under India's Digital Personal Data Protection Act, 2023 (Aadhaar, PAN, phone, UPI, GSTIN, passport, voter ID and more).",
   "keywords": [
@@ -17,6 +17,7 @@
     "upi"
   ],
   "license": "MIT",
+  "author": "Manish Bagwari",
   "type": "module",
   "engines": {
     "node": ">=24"
@@ -53,5 +54,8 @@
     "@vitest/coverage-v8": "^5.1.2",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "fsevents@2.3.3": true
   }
 }

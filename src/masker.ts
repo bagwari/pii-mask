@@ -92,7 +92,7 @@ export class PiiMasker {
     const usesHash = this.#strategy === 'hash' || Object.values(this.#strategies).includes('hash');
     if (usesHash && (options.hashSecret === undefined || options.hashSecret.length === 0)) {
       throw new Error(
-        'dpdp-pii-mask: the "hash" strategy needs a hashSecret. Unkeyed hashes of Aadhaar or phone numbers can be reversed by brute force.',
+        '@manishb/pii-mask: the "hash" strategy needs a hashSecret. Unkeyed hashes of Aadhaar or phone numbers can be reversed by brute force.',
       );
     }
     this.#minConfidence = options.minConfidence ?? 0.5;

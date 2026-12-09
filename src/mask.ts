@@ -102,13 +102,13 @@ export function applyMask(type: PiiType, value: string, strategy: MaskStrategy, 
     case 'full':
       return maskChars(value, opts.maskChar);
     case 'hash': {
-      if (opts.hashSecret === undefined) throw new Error('dpdp-pii-mask: the "hash" strategy needs the hashSecret option.');
+      if (opts.hashSecret === undefined) throw new Error('@manishb/pii-mask: the "hash" strategy needs the hashSecret option.');
       const digest = createHmac('sha256', opts.hashSecret).update(`${type}:${canonical(type, value)}`).digest('hex');
       return `[${type}:${digest.slice(0, opts.hashLength)}]`;
     }
     case 'partial':
       return partial(type, value, opts.maskChar, opts.visibleChars);
     default:
-      throw new Error(`dpdp-pii-mask: unknown strategy "${String(strategy)}".`);
+      throw new Error(`@manishb/pii-mask: unknown strategy "${String(strategy)}".`);
   }
 }

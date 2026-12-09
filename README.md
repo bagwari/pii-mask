@@ -1,4 +1,4 @@
-# dpdp-pii-mask
+# @manishb/pii-mask
 
 Detect and mask personal data (PII) in strings, free text and nested objects, with a focus on identifiers that count as **personal data under India's Digital Personal Data Protection Act, 2023 (DPDP Act)** and the DPDP Rules, 2025.
 
@@ -12,13 +12,13 @@ Detect and mask personal data (PII) in strings, free text and nested objects, wi
 ## Install
 
 ```sh
-npm install dpdp-pii-mask
+npm install @manishb/pii-mask
 ```
 
 ## Quick start
 
 ```ts
-import { maskText, maskObject, detectPii } from 'dpdp-pii-mask';
+import { maskText, maskObject, detectPii } from '@manishb/pii-mask';
 
 maskText('Aadhaar 2345 6789 0124, PAN ABCPE1234F, call +91 98765 43210');
 // 'Aadhaar XXXX XXXX 0124, PAN XXXXXX234F, call +91 XXXXX X3210'
@@ -39,7 +39,7 @@ detectPii('Email a@b.co');
 For repeated use with options, create one masker and reuse it (patterns are compiled once):
 
 ```ts
-import { createPiiMasker } from 'dpdp-pii-mask';
+import { createPiiMasker } from '@manishb/pii-mask';
 
 const masker = createPiiMasker({
   strategy: 'redact',                // '[AADHAAR]', '[PHONE]', ...
